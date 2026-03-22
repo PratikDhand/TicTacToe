@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tic-Tac-Toe AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<!-- Start Screen -->
+<div class="start-screen" id="startScreen">
+  <div class="start-box">
+    <span class="start-emoji">🎮</span>
+    <h2 class="start-title">TIC-TAC-TOE</h2>
+    <p class="start-sub">Minimax AI Engine</p>
+    <div class="start-inputs">
+      <input type="text" id="startNameX" placeholder="Enter Your Name" maxlength="10" />
+    </div>
+    <div class="start-mode">
+      <button class="sm-btn active" onclick="selectStartMode('ai')"  id="smAI">🤖 vs AI</button>
+      <button class="sm-btn"        onclick="selectStartMode('pvp')" id="smPVP">👥 vs Player</button>
+    </div>
+    <div class="start-diff" id="startDiff">
+      <p style="color:var(--muted);font-size:0.7rem;letter-spacing:1px;text-transform:uppercase;">Difficulty</p>
+      <div class="start-diff-btns">
+        <button class="sd-btn"        onclick="selectStartDiff('easy')"   id="sdEasy">Easy</button>
+        <button class="sd-btn"        onclick="selectStartDiff('medium')" id="sdMed">Medium</button>
+        <button class="sd-btn active" onclick="selectStartDiff('hard')"   id="sdHard">Hard</button>
+      </div>
+    </div>
+    <button class="start-btn" onclick="startGame()">▶ Start Game</button>
+  </div>
+</div>
+
+<!-- Victory Overlay -->
+<div class="victory-overlay" id="victoryOverlay">
+  <div class="victory-box">
+    <span class="victory-emoji" id="victoryEmoji">🏆</span>
+    <div class="victory-title" id="victoryTitle">You Win!</div>
+    <div class="victory-sub"   id="victorySub">Incredible play!</div>
+    <button class="btn primary" onclick="closeVictory()">▶ Play Again</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Theme Toggle -->
+  <div class="theme-toggle">
+    <button onclick="toggleTheme()" id="themeBtn">☀️ Light Mode</button>
+  </div>
+
+  <header>
+    <h1>TIC-TAC-TOE</h1>
+    <p>Minimax AI Engine</p>
+  </header>
+
+  <!-- Scoreboard -->
+  <div class="scoreboard">
+    <div class="score-box x-box active-x" id="scoreX">
+      <div class="label" id="labelX">Player</div>
+      <div class="player-name">X</div>
+      <div class="score-val" id="xScore">0</div>
+      <div class="streak" id="streakX"></div>
+    </div>
+    <div class="score-divider">vs</div>
+    <div class="score-box o-box" id="scoreO">
+      <div class="label" id="labelO">AI</div>
+      <div class="player-name">O</div>
+      <div class="score-val" id="oScore">0</div>
+      <div class="streak" id="streakO"></div>
+    </div>
+  </div>
+
+  <!-- Name Inputs -->
+  <div class="name-inputs">
+    <input type="text" id="nameX" placeholder="Your Name"     maxlength="10" oninput="updateNames()" />
+    <span style="color:var(--muted)">vs</span>
+    <input type="text" id="nameO" placeholder="AI / Player 2" maxlength="10" oninput="updateNames()" />
+  </div>
+
+  <!-- First Move Chooser -->
+  <div class="first-move-row">
+    First:
+    <button class="fm-btn active" onclick="setFirstMove('X')"      id="fmX">X (You)</button>
+    <button class="fm-btn"        onclick="setFirstMove('O')"      id="fmO">O (AI)</button>
+    <button class="fm-btn"        onclick="setFirstMove('random')" id="fmRandom">🎲 Random</button>
+  </div>
+
+  <!-- Timer -->
+  <div class="timer-wrap">
+    <div class="timer-label">⏱️ <span id="timerCount">15</span>s</div>
+    <div class="timer-bar-bg"><div class="timer-bar" id="timerBar"></div></div>
+  </div>
+
+  <!-- Status -->
+  <div class="status-bar" id="status">Press Start Game to begin!</div>
+
+  <!-- Mode -->
+  <div class="mode-selector">
+    <button class="mode-btn active" onclick="setMode('ai')"  id="modeAI">🤖 vs AI</button>
+    <button class="mode-btn"        onclick="setMode('pvp')" id="modePVP">👥 vs Player</button>
+  </div>
+
+  <!-- Difficulty -->
+  <div class="difficulty-row" id="diffRow">
+    Difficulty:
+    <button class="diff-btn active" onclick="setDiff('easy')"   id="diffEasy">Easy</button>
+    <button class="diff-btn"        onclick="setDiff('medium')" id="diffMed">Medium</button>
+    <button class="diff-btn"        onclick="setDiff('hard')"   id="diffHard">Hard</button>
+  </div>
+
+  <!-- AI Thinking -->
+  <div class="thinking" id="thinking">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    AI is thinking…
+  </div>
+
+  <!-- Board -->
+  <div class="board-wrap">
+    <div class="board" id="board">
+      <div id="win-line" class="win-line"></div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <button class="btn primary" onclick="resetGame()">New Game</button>
+    <button class="btn"         onclick="resetScores()">Reset All</button>
+  </div>
+
+  <!-- Stats Panel -->
+  <div class="stats-panel">
+    <h3>📊 Stats</h3>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val" id="statTotal">0</div><div class="stat-label">Total Games</div></div>
+      <div class="stat-box"><div class="stat-val" id="statWinRate">0%</div><div class="stat-label">Win Rate</div></div>
+      <div class="stat-box"><div class="stat-val" id="statBestStreak">0</div><div class="stat-label">Best Streak 🔥</div></div>
+      <div class="stat-box"><div class="stat-val" id="statDraws">0</div><div class="stat-label">Draws</div></div>
+    </div>
+  </div>
+
+  <!-- Game History Log -->
+  <div class="history-log">
+    <h3>📜 Game History</h3>
+    <div class="log-list" id="logList">
+      <div class="log-empty">No games played yet</div>
+    </div>
+  </div>
+
+  <!-- Move History -->
+  <div class="history">
+    <h3>Move History</h3>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>
